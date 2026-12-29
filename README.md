@@ -48,9 +48,34 @@ python enviarBoletos.py <mat_prefix> <cot_prefix>
 
 Nenhum dos comandos foi verificado.
 
+## Virada de ano
+
+A carga dos boletos é feita pela função `migra_boleto(unidade, ano)` do banco BOLETOS, que lê a base `sae<unidade><ano>` do servidor de origem. `migrar_boletos.py` escolhe o ano e as unidades sozinho:
+
+1. lista as bases `sae<unidade><ano>` do ano corrente e do seguinte no servidor de origem;
+2. por unidade, usa a base cujo boleto foi gerado mais recentemente (base sem boleto é ignorada);
+3. chama `migra_boleto` com o par escolhido.
+
+Em dezembro, assim que o boleto de janeiro é gerado na base do ano novo, a carga passa a usar essa base. Unidade nova entra na carga sem mudança de código; o nome dela precisa estar em `unidades.py`, senão o e-mail não é enviado e a linha fica pendente.
+
+Configuração em `ValidaBoleto/.env` ou no `.env` da raiz (o de `ValidaBoleto/` vence), modelo em `ValidaBoleto/.env.example` (`ORIGEM_HOST`, `ORIGEM_USER`, `ORIGEM_PASS`).
+
+```bash
+cd ValidaBoleto
+python migrar_boletos.py --ensaio   # só mostra unidade e ano escolhidos
+python migrar_boletos.py            # carrega
+```
+
+O agendamento da carga deve chamar `python migrar_boletos.py` no lugar das chamadas com ano fixo.
+
 ## Testes
 
-Não há testes automatizados. `testar_log_br.py` é um script manual que consulta o banco para conferir o registro de envios. (não verificado)
+```bash
+cd ValidaBoleto
+python -m pytest test_migrar_boletos.py test_obter_mes_ano.py
+```
+
+`testar_log_br.py` é um script manual que consulta o banco para conferir o registro de envios. (não verificado)
 
 ## Estrutura
 
