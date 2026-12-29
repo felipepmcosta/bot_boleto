@@ -1,29 +1,17 @@
+import os
+import sys
+
 import psycopg2
 import logging
 from email_validator import validate_email, EmailNotValidError
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ValidaBoleto'))
+from unidades import UNIDADES
 
 # Configuração de logging
 logging.basicConfig(filename='test_log_todas_unidades.log', level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
-
-# Lista de unidades com seus prefixos
-UNIDADES = {
-    "01": "Bento Ribeiro",
-    "02": "Madureira",
-    "03": "Santa Cruz",
-    "04": "Cascadura",
-    "05": "Taquara",
-    "06": "Nilopolis",
-    "09": "Seropedica",
-    "10": "Barra da Tijuca",
-    "11": "Campo Grande",
-    "13": "Mangueira",
-    "14": "Marica",
-    "15": "Ilha do Governador",
-    "16": "Freguesia",
-    "17": "Recreio dos Bandeirantes"
-}
 
 def conectar_banco():
     try:

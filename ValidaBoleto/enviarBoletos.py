@@ -2,6 +2,8 @@ import os, logging, sys, itertools, requests
 from string import Template
 from email_validator import validate_email, EmailNotValidError
 from db import pega_contatos_db, atualizar_envio, extrair_emails, inserir_log_boletos
+from mes_ano import obter_mes_ano
+from unidades import pega_unidade
 
 args = sys.argv[1:]
 
@@ -39,40 +41,6 @@ def ler_template(filename):
     file_path = os.path.join(base_dir, filename)
     with open(file_path, 'r', encoding='utf-8') as arquivotemplate:
         return Template(arquivotemplate.read())
-
-def pega_unidade(matricula):
-    unidades = {
-        "01": "Bento Ribeiro",
-        "02": "Madureira",
-        "03": "Santa Cruz",
-        "04": "Cascadura",
-        "05": "Taquara",
-        "06": "Nilopolis",
-        "09": "Seropedica",
-        "10": "Barra da Tijuca",
-        "11": "Campo Grande",
-        "13": "Mangueira",
-        "14": "Marica",
-        "15": "Ilha do Governador",
-        "16": "Freguesia",
-        "17": "Recreio dos Bandeirantes"
-    }
-    numero = matricula[:2]
-    return unidades.get(numero, "Sem Unidade selecionada")
-
-def obter_mes_ano(cot, geracao):
-    meses = {
-        1: "Janeiro", 2: "Fevereiro", 3: "Março",
-        4: "Abril", 5: "Maio", 6: "Junho",
-        7: "Julho", 8: "Agosto", 9: "Setembro",
-        10: "Outubro", 11: "Novembro", 12: "Dezembro"
-    }
-    mes_boleto = int(cot)
-    mes_geracao = geracao.month
-    ano = geracao.year
-    if mes_boleto < mes_geracao:
-        ano += 1
-    return f"{meses.get(mes_boleto, 'Mês Desconhecido')}/{ano}"
 
 def enviarEmail(destinatario, assunto, mensagem, mat, cot):
     envio_destinatarios = extrair_emails([destinatario])
@@ -142,6 +110,10 @@ try:
             mat = contato['mat']
             cot = contato['cot']
             unidade = pega_unidade(mat)
+            if unidade is None:
+                # Sem nome a linha fica pendente: o e-mail sairia com unidade errada no assunto.
+                logging.error(f'Unidade {mat[:2]} fora de unidades.py; boleto de {mat} não enviado.')
+                continue
             email = contato['email']
             token = contato['token']
             linkToken = f"{link}{token}"
@@ -156,7 +128,7 @@ try:
             enviado = enviarEmail(email, assunto, mensagem, mat, cot)
 
             if enviado:
-                atualizar_envio(mat)
+                atualizar_envio(mat, cot)
             else:
                 if email not in emails_falha_vistos:
                     emails_falha_vistos.add(email)

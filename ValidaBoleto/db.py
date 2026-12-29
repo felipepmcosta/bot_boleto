@@ -16,13 +16,13 @@ _DB_PARAMS = dict(
 _pool = psycopg2.pool.SimpleConnectionPool(minconn=1, maxconn=5, **_DB_PARAMS)
 
 
-def atualizar_envio(mat, conn=None):
+def atualizar_envio(mat, cot, conn=None):
     _own_conn = conn is None
     if _own_conn:
         conn = _pool.getconn()
     try:
         cursor = conn.cursor()
-        cursor.execute("UPDATE boletos_geral SET envio = now() WHERE mat = %s", (mat,))
+        cursor.execute("UPDATE boletos_geral SET envio = now() WHERE mat = %s AND cot = %s", (mat, cot))
         conn.commit()
         cursor.close()
     except psycopg2.Error as e:
