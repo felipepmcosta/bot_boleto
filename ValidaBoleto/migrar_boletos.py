@@ -128,10 +128,11 @@ def migrar(pares):
 def main(argumentos):
     ensaio = '--ensaio' in argumentos
     pasta = os.path.dirname(os.path.abspath(__file__))
-    config = {**ler_env(os.path.join(pasta, '.env')), **os.environ}
+    raiz = os.path.dirname(pasta)
+    config = {**ler_env(os.path.join(raiz, '.env')), **ler_env(os.path.join(pasta, '.env')), **os.environ}
     faltando = [chave for chave in ('ORIGEM_HOST', 'ORIGEM_USER', 'ORIGEM_PASS') if not config.get(chave)]
     if faltando:
-        print(f"Configuração ausente em ValidaBoleto/.env: {', '.join(faltando)}")
+        print(f"Configuração ausente no .env (ValidaBoleto/ ou raiz): {', '.join(faltando)}")
         return 2
 
     ano_atual = datetime.date.today().year

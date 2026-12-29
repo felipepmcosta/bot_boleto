@@ -58,7 +58,7 @@ A carga dos boletos é feita pela função `migra_boleto(unidade, ano)` do banco
 
 Em dezembro, assim que o boleto de janeiro é gerado na base do ano novo, a carga passa a usar essa base. Unidade nova entra na carga sem mudança de código; o nome dela precisa estar em `unidades.py`, senão o e-mail não é enviado e a linha fica pendente.
 
-Configuração em `ValidaBoleto/.env`, modelo em `ValidaBoleto/.env.example` (`ORIGEM_HOST`, `ORIGEM_USER`, `ORIGEM_PASS`).
+Configuração em `ValidaBoleto/.env` ou no `.env` da raiz (o de `ValidaBoleto/` vence), modelo em `ValidaBoleto/.env.example` (`ORIGEM_HOST`, `ORIGEM_USER`, `ORIGEM_PASS`).
 
 ```bash
 cd ValidaBoleto
